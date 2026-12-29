@@ -1,116 +1,158 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel de pesquisas</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef1f4;--card:#fff;--tx:#172331;--mu:#586677;--ln:#cfd6de;--ac:#1d4f91;--ok:#17805a;--no:#c23b3b;--pe:#c98a0c;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111a24;--card:#192431;--tx:#e7edf3;--mu:#9aa9b9;--ln:#304052;--ac:#8ab6f0;--ok:#4cc495;--no:#f07d7d;--pe:#e8b447}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#111a24;--card:#192431;--tx:#e7edf3;--mu:#9aa9b9;--ln:#304052;--ac:#8ab6f0;--ok:#4cc495;--no:#f07d7d;--pe:#e8b447}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Barlow,sans-serif}
-main{max-width:960px;margin:auto;padding:24px 16px}
-h1,h2{font-family:'Barlow Condensed',sans-serif;margin:0}h1{font-size:2.4rem}h2{font-size:1.6rem}
-p{color:var(--mu);margin:4px 0 16px}
-section{background:var(--card);border-top:4px solid var(--ac);padding:16px;margin-bottom:16px}
+:root{color-scheme:light;--bg:#eef0f8;--card:#fff;--tx:#181b34;--mu:#626786;--ln:#e1e3ef;--ac:#4338ca;--ok:#12946b;--no:#d9435f;--pe:#e39a12;--ou:#9a9fb8}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1122;--card:#1a1d35;--tx:#eceefa;--mu:#a2a7c6;--ln:#2d3153;--ac:#8f87ff;--ok:#3fc99b;--no:#f4778d;--pe:#f5bb45;--ou:#666c8c}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Sora,system-ui,sans-serif}
+header{background:linear-gradient(120deg,#29237a,#4f46d5);color:#fff;padding:32px 16px 72px}
+header>div,main{max-width:1040px;margin:auto}h1{margin:0;font-size:2rem}h2,h3{margin:0 0 12px;font-size:1.1rem}
+main{margin-top:-48px;padding:0 16px 32px}
+.card{background:var(--card);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 8px 24px #1815451a;min-width:0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-bottom:16px}.grid>.card{margin:0}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{border-top:5px solid var(--c)}.kpi b{display:block;font-size:2rem}.kpi span,p,small{color:var(--mu)}
+.donut{width:170px;height:170px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center}
+.donut i{width:112px;height:112px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 1.3rem Sora,sans-serif}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:.85rem}
+.leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px}
+.line{margin-bottom:10px;font-size:.85rem}.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--ln)}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--ln)}th:first-child,td:first-child{text-align:left}
-th{font-weight:500;color:var(--mu)}tr:last-child td{font-weight:700;border:0}
-.bar{display:flex;height:12px;background:var(--ln);margin:10px 0}
-.slot{border-top:1px solid var(--ln);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-.slot b{min-width:90px}.slot small{color:var(--mu);width:100%}
-select,input,button{font:inherit;color:var(--tx);background:var(--card);max-width:100%}
-#msg{color:var(--no)}
-</style></head><body><main>
-<h1>Painel de pesquisas</h1>
-<p id="estado">Digite a senha para abrir a base.</p>
-<p><input id="senha" type="password" aria-label="Senha" placeholder="Senha"> <button id="entrar">Entrar</button></p>
-<div id="resumo"></div>
-<section><h2>Atualizar planilhas</h2>
-<p>Cada envio substitui a planilha anterior daquele campo. Excel (.xlsx, .xls) ou CSV. Só os totais são guardados, não as linhas.</p>
-<div id="envios"></div><div id="msg" role="alert"></div></section>
+th,td{padding:8px;text-align:right;border-bottom:1px solid var(--ln)}th:first-child,td:first-child{text-align:left}th{color:var(--mu);font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+button,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:8px 14px;max-width:100%}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--ac);color:var(--card);border-color:var(--ac)}
+.slot{border:1px dashed var(--ln);border-radius:10px;padding:12px;min-width:0}.slot b,.slot small{display:block;margin-bottom:6px}.slot input{width:100%}
+#msg{color:var(--no);white-space:pre-line}
+</style></head><body>
+<header><div><h1>Painel de pesquisas</h1><div id="estado">Digite a senha para abrir a base.</div></div></header>
+<main>
+<div class="card" id="login"><input id="senha" type="password" aria-label="Senha" placeholder="Senha"> <button id="entrar">Entrar</button></div>
+<div id="app" hidden>
+<nav id="filtro" aria-label="Projeto"></nav><div id="resumo"></div>
+<div class="card"><h2>Atualizar planilhas</h2><p>Envie a base completa uma vez e depois só as novidades do dia. Registros com o mesmo identificador são atualizados, não duplicados.</p>
+<div class="grid" id="envios"></div><div id="msg" role="alert"></div></div></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const SLOTS=[['vitalux','Vitalux','Vitalux'],['htb1','HTB','HTB 1'],['htb2','HTB','HTB 2'],['htb3','HTB','HTB 3'],['bbl','BBL-Adesões','BBL-Adesões'],['usis','USIS','USIS']];
-const data={},rows={};let senha='';
+const PROJ=['Vitalux','HTB','BBL-Adesões','USIS'],NOMES=['Aprovado','Reprovado','Aguardando Ajuste','Sem análise'],COR=['--ok','--no','--pe','--ou'];
+const MOTIVOS=['Morador recusou','Morador ausente','Imóvel de temporada','Em construção','Abandonado'];
+const data={};let senha='',filtro='Todos';
 const $=id=>document.getElementById(id);
-const el=(t,txt)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;return e};
-const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-const IMP=/recus|ausente|temporari|constru|abandonad|improdutiv/;
-const ST=v=>/reprov|^nao aprov/.test(v)?1:/^aprov/.test(v)?0:/penden/.test(v)?2:3;
-const best=(rs,cols,test)=>{let c='',m=0;for(const k of cols){const n=rs.filter(r=>test(norm(r[k]))).length;if(n>m){m=n;c=k}}return c};
-function count(rs,sit,st){const c=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];
- for(const r of rs){const s=norm(r[sit]);c[!s?2:IMP.test(s)?1:0][ST(norm(r[st]))]++}return c}
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const num=n=>n.toLocaleString('pt-BR'),soma=a=>a.reduce((x,y)=>x+y,0),pct=(a,b)=>b?Math.round(a/b*100)+'%':'0%';
+const barra=(vals,cores,max)=>{const b=el('div',null,'bar');vals.forEach((v,i)=>{const s=el('span');s.style.cssText=`width:${max?v/max*100:0}%;background:var(${cores[i]})`;b.append(s)});return b};
+function donut(titulo,vals,cores,nomes){
+ const c=el('div',null,'card'),t=soma(vals),d=el('div',null,'donut'),l=el('div',null,'leg');let a=0;
+ d.style.background=t?`conic-gradient(${vals.map((v,i)=>`var(${cores[i]}) ${a/t*100}% ${(a+=v)/t*100}%`).join()})`:'var(--ln)';
+ d.append(el('i',num(t)));
+ vals.forEach((v,i)=>{const s=el('span',`${nomes[i]}: ${num(v)} (${pct(v,t)})`);s.style.setProperty('--c',`var(${cores[i]})`);l.append(s)});
+ c.append(el('h3',titulo),d,l);return c}
+function agrega(p){
+ const got=SLOTS.filter(s=>(p==='Todos'||s[1]===p)&&data[s[0]]).map(s=>data[s[0]]);
+ const g=[0,1,2].map(i=>[0,1,2,3].map(j=>soma(got.map(d=>d.c[i*4+j]))));
+ return{g,st:[0,1,2,3].map(j=>g[0][j]+g[1][j]+g[2][j]),m:MOTIVOS.map((_,i)=>soma(got.map(d=>d.m[i])))}}
 function render(){
+ const nav=$('filtro');nav.textContent='';
+ for(const p of['Todos',...PROJ]){const b=el('button',p);b.setAttribute('aria-pressed',p===filtro);b.onclick=()=>{filtro=p;render()};nav.append(b)}
  const out=$('resumo');out.textContent='';
- for(const p of ['Total geral','Vitalux','HTB','BBL-Adesões','USIS']){
-  const got=SLOTS.filter(s=>(p==='Total geral'||s[1]===p)&&data[s[0]]);
-  const c=[0,1,2].map(i=>[0,1,2,3].map(j=>got.reduce((a,s)=>a+data[s[0]].c[i*4+j],0)));
-  const sec=el('section');sec.append(el('h2',p));
-  const tot=[0,1,2,3].map(j=>c[0][j]+c[1][j]+c[2][j]),all=tot.reduce((a,b)=>a+b);
-  if(!all){sec.append(el('p','Nenhuma planilha enviada ainda.'));out.append(sec);continue}
-  const bar=el('div');bar.className='bar';bar.setAttribute('aria-hidden','true');
-  ['--ok','--no','--pe'].forEach((v,i)=>{const s=el('span');s.style.cssText=`width:${tot[i]/all*100}%;background:var(${v})`;bar.append(s)});
-  const t=el('table'),head=el('tr');
-  ['','Aprovadas','Reprovadas','Pendentes','Sem status','Total'].forEach((h,i)=>{const x=el('th',h);if(i>0&&i<4)x.style.color=`var(${['--ok','--no','--pe'][i-1]})`;head.append(x)});t.append(head);
-  const lines=[['Produtivas',c[0]],['Improdutivas',c[1]]];
-  if(c[2].some(Boolean))lines.push(['Sem situação',c[2]]);
-  lines.push(['Total',tot]);
-  for(const[n,v]of lines){const tr=el('tr');tr.append(el('td',n));[...v,v.reduce((a,b)=>a+b)].forEach(x=>tr.append(el('td',x.toLocaleString('pt-BR'))));t.append(tr)}
-  const w=el('div');w.className='scroll';w.append(t);sec.append(bar,w);out.append(sec)
- }
- slots()
+ const{g,st,m}=agrega(filtro),tot=soma(st),tipos=g.map(soma);
+ const k=el('div',null,'grid kpis');
+ [['Total',tot,'--ac'],['Aprovados',st[0],'--ok'],['Reprovados',st[1],'--no'],['Aguardando ajuste',st[2],'--pe']].forEach(([n,v,c])=>{const x=el('div',null,'card kpi');x.style.setProperty('--c',`var(${c})`);x.append(el('span',n),el('b',num(v)),el('small',pct(v,tot)+' do total'));k.append(x)});
+ const graf=el('div',null,'grid');
+ graf.append(donut('Situação do backoffice',st,COR,NOMES),donut('Produtividade',tipos,['--ac','--pe','--ou'],['Produtivas','Improdutivas','Não classificadas']));
+ const mot=el('div',null,'card');mot.append(el('h3','Motivos das improdutivas'));
+ MOTIVOS.forEach((n,i)=>{const l=el('div',null,'line');l.append(el('div',`${n}: ${num(m[i])}`),barra([m[i]],['--ac'],Math.max(...m)));mot.append(l)});graf.append(mot);
+ const tab=el('div',null,'card scroll'),t=el('table'),h=el('tr');['Tipo',...NOMES,'Total'].forEach(x=>h.append(el('th',x)));t.append(h);
+ [['Produtivas',g[0]],['Improdutivas',g[1]],['Não classificadas',g[2]],['Total',st]].forEach(([n,v])=>{const r=el('tr');r.append(el('td',n));[...v,soma(v)].forEach(x=>r.append(el('td',num(x))));t.append(r)});
+ tab.append(el('h3','Detalhamento: '+filtro),t);
+ out.append(k,graf,tab);
+ if(filtro==='Todos'){const c=el('div',null,'card');c.append(el('h3','Comparação entre projetos'));
+  for(const p of PROJ){const a=agrega(p).st,l=el('div',null,'line');l.append(el('div',`${p}: ${num(soma(a))} registros, ${pct(a[0],soma(a))} aprovados`),barra(a,COR,soma(a)));c.append(l)}out.append(c)}
 }
-function slots(){
+function envios(){
  const box=$('envios');box.textContent='';
- for(const[id,,label]of SLOTS){
-  const d=data[id],row=el('div');row.className='slot';
-  const inp=el('input');inp.type='file';inp.accept='.xlsx,.xls,.csv';inp.setAttribute('aria-label','Planilha '+label);
-  inp.onchange=()=>inp.files[0]&&load(id,inp.files[0]);
-  row.append(el('b',label),inp);
-  if(d){row.append(el('small',`${d.nome}, enviada em ${d.quando}. Situação: ${d.sit||'não encontrada'}. Status: ${d.st||'não encontrado'}.`));
-   if(rows[id])for(const[key,txt]of[['sit','Coluna da situação'],['st','Coluna do status']]){
-    const l=el('label',txt+' '),s=el('select');
-    for(const k of['',...rows[id].cols]){const o=el('option',k||'(nenhuma)');o.value=k;s.append(o)}
-    s.value=d[key];s.onchange=()=>{d[key]=s.value;d.c=count(rows[id].rs,d.sit,d.st).flat();save(id)};
-    l.append(s);row.append(l)}}
-  box.append(row)
- }
+ for(const[id,,label]of SLOTS){const d=data[id],s=el('div',null,'slot'),i=el('input');
+  i.type='file';i.accept='.xlsx,.xls,.csv';i.setAttribute('aria-label','Planilha '+label);i.onchange=()=>i.files[0]&&escolher(s,id,label,i.files[0]);
+  s.append(el('b',label),el('small',d?`${num(soma(d.c))} registros. Último envio: ${new Date(d.quando).toLocaleString('pt-BR')}`:'Nada enviado'),i);
+  if(d){const x=el('button','Apagar base');x.onclick=()=>{if(x.dataset.ok)return apagar(id,label);x.dataset.ok=1;x.textContent='Clique de novo para apagar '+label};s.append(x)}
+  box.append(s)}
 }
-async function load(id,file){
+function ler(wb,colSit){
+ let melhor=null;const alvo=norm('Situação Backoffice do Bloco');
+ for(const n of wb.SheetNames){
+  const linhas=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',blankrows:false});
+  const h=linhas.slice(0,30).findIndex(l=>{const x=l.map(norm);return x.includes(alvo)&&x.includes(norm(colSit))});
+  if(h<0)continue;
+  const x=linhas[h].map(norm),r={cab:linhas[h].map(String),rs:linhas.slice(h+1),st:x.indexOf(alvo),sit:x.indexOf(norm(colSit))};
+  if(!melhor||r.rs.length>melhor.rs.length)melhor=r}
+ if(!melhor)throw new Error(`não encontrei as colunas "${colSit}" e "Situação Backoffice do Bloco".`);
+ return melhor}
+function contar(grupos){
+ const c=Array(12).fill(0),m=[0,0,0,0,0],outros=new Set();
+ for(const{situacao:s,analise:a,n}of grupos){
+  const mi=MOTIVOS.map(norm).indexOf(s),tipo=s==='cadastro realizado'?0:mi>=0?1:2;
+  const j=NOMES.slice(0,3).map(norm).indexOf(a);
+  if(mi>=0)m[mi]+=n;
+  if(s&&tipo===2)outros.add(s);
+  if(a&&j<0)outros.add(a);
+  c[tipo*4+(j<0?3:j)]+=n}
+ return{c,m,outros:[...outros]}}
+async function api(opts={},query=''){
+ const r=await fetch('/api/dados'+query,{...opts,headers:{'x-senha':encodeURIComponent(senha),'content-type':'application/json'}});
+ const corpo=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(corpo.erro||'Erro no servidor ('+r.status+').');
+ return corpo}
+async function atualizar(){
+ const linhas=await api();
+ for(const[id]of SLOTS){const g=linhas.filter(l=>l.base===id);
+  if(g.length)data[id]={...contar(g),quando:g.map(l=>l.atualizado).sort().pop()};else delete data[id]}
+ render();envios();
+ const fora=[...new Set(SLOTS.flatMap(s=>data[s[0]]?.outros||[]))];
+ $('msg').textContent=fora.length?'Valores fora da lista: '+fora.slice(0,10).join(', '):''}
+async function escolher(slot,id,label,file){
  $('msg').textContent='';
  try{
   const buf=await file.arrayBuffer();
   const wb=/\.csv$/i.test(file.name)?XLSX.read(new TextDecoder().decode(buf),{type:'string',raw:true}):XLSX.read(buf);
-  let rs=[];for(const n of wb.SheetNames){const r=XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:''});if(r.length>rs.length)rs=r}
-  if(!rs.length)throw new Error('a planilha está vazia');
-  const cols=[...new Set(rs.flatMap(Object.keys))];
-  const st=best(rs,cols,v=>ST(v)<3);
-  const sit=best(rs,cols.filter(k=>k!==st),v=>IMP.test(v)||/realizad|^produtiv|efetivad|concluid/.test(v));
-  rows[id]={rs,cols};
-  data[id]={nome:file.name,quando:new Date().toLocaleString('pt-BR'),sit,st,c:count(rs,sit,st).flat()};
-  if(!sit||!st)$('msg').textContent='Não reconheci todas as colunas. Escolha-as na lista abaixo do arquivo.';
-  await save(id)
- }catch(e){$('msg').textContent='Não foi possível ler o arquivo: '+e.message}
+  const p=ler(wb,id==='usis'?'Status do cadastro':'Status');
+  const coluna=p.cab.find(n=>norm(n)==='code deep');
+  if(!coluna)throw new Error('não encontrei a coluna "Code Deep".');
+  slot.querySelector('input').disabled=true;
+  await enviar(id,label,p,coluna)
+ }catch(e){$('msg').textContent=label+': '+e.message}
 }
-async function api(opts={}){
- const r=await fetch('/api/dados',{...opts,headers:{'x-senha':encodeURIComponent(senha),'content-type':'application/json'}});
- if(r.status===401)throw new Error('Senha incorreta.');
- if(!r.ok)throw new Error('Erro no servidor ('+r.status+'). Confira o Blob e a variável SENHA na Vercel.');
- return r.json()
+async function hash(t){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function enviar(id,label,p,coluna){
+ $('msg').textContent='';$('estado').textContent='Preparando '+label+'…';
+ try{
+  const ci=p.cab.indexOf(coluna),mapa=new Map();let semId=0,rep=0;
+  for(const l of p.rs){
+   const situacao=norm(l[p.sit]),analise=norm(l[p.st]),k=norm(l[ci]);
+   if(!situacao&&!analise)continue;
+   if(!k){semId++;continue}
+   if(mapa.has(k))rep++;
+   mapa.set(k,{situacao,analise})}
+  const todas=[...mapa];
+  for(let i=0;i<todas.length;i+=1000){
+   const linhas=await Promise.all(todas.slice(i,i+1000).map(async([k,v])=>({chave:await hash(k),...v})));
+   await api({method:'POST',body:JSON.stringify({base:id,linhas})});
+   $('estado').textContent=`Enviando ${label}: ${num(Math.min(i+1000,todas.length))} de ${num(todas.length)}`}
+  await atualizar();
+  $('estado').textContent=`${label}: ${num(todas.length)} registros enviados. ${num(rep)} repetidos no arquivo e ${num(semId)} sem identificador.`
+ }catch(e){$('estado').textContent='O envio não terminou. Envie o mesmo arquivo de novo.';$('msg').textContent=label+': '+e.message;envios()}
 }
-async function save(id){
- render();
- try{await api({method:'POST',body:JSON.stringify({id,dado:data[id]})});$('estado').textContent='Base atualizada.'}
- catch(e){$('msg').textContent='Não foi salvo. '+e.message}
-}
+async function apagar(id,label){
+ try{await api({method:'DELETE'},'?base='+id);await atualizar();$('estado').textContent=label+' apagada.'}
+ catch(e){$('msg').textContent=e.message}}
 async function entrar(){
  senha=$('senha').value;$('estado').textContent='Carregando a base…';
- try{const d=await api();for(const k in data)delete data[k];Object.assign(data,d);
-  $('estado').textContent='Base carregada.';$('envios').closest('section').hidden=false;render()}
- catch(e){$('estado').textContent=e.message}
-}
-$('entrar').onclick=entrar;
-$('senha').onkeydown=e=>{if(e.key==='Enter')entrar()};
-render();$('envios').closest('section').hidden=true;
+ try{await atualizar();$('login').hidden=true;$('app').hidden=false;$('estado').textContent='Base carregada.'}
+ catch(e){$('estado').textContent=e.message}}
+$('entrar').onclick=entrar;$('senha').onkeydown=e=>{if(e.key==='Enter')entrar()};
 </script></body></html>
