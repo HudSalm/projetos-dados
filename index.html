@@ -28,20 +28,28 @@ button{cursor:pointer}button[aria-pressed=true]{background:var(--ac);color:var(-
 .slot{border:1px dashed var(--ln);border-radius:10px;padding:12px;min-width:0}.slot b,.slot small{display:block;margin-bottom:6px}.slot input{width:100%}
 #msg{color:var(--no);white-space:pre-line}
 </style></head><body>
-<header><div><h1>Painel de pesquisas</h1><div id="estado">Digite a senha para abrir a base.</div></div></header>
+<header><div><h1>Painel de pesquisas</h1><div id="estado">Entre com seu e-mail para ver a base.</div></div></header>
 <main>
-<div class="card" id="login"><input id="senha" type="password" aria-label="Senha" placeholder="Senha"> <button id="entrar">Entrar</button></div>
+<div class="card" id="login" style="max-width:380px;margin-inline:auto"><h2>Entrar</h2>
+<p><input id="email" type="email" autocomplete="username" aria-label="E-mail" placeholder="E-mail" style="width:100%"></p>
+<p><input id="senha" type="password" autocomplete="current-password" aria-label="Senha" placeholder="Senha" style="width:100%"></p>
+<button id="entrar">Entrar</button><p id="erro" role="alert"></p></div>
+<div class="card" id="troca" hidden style="max-width:380px;margin-inline:auto"><h2>Criar nova senha</h2>
+<p><input id="nova" type="password" autocomplete="new-password" aria-label="Nova senha" placeholder="Nova senha (mín. 8)" style="width:100%"></p>
+<p><input id="repete" type="password" autocomplete="new-password" aria-label="Repita a senha" placeholder="Repita a senha" style="width:100%"></p>
+<button id="salvar">Salvar senha</button> <button id="pular">Agora não</button><p id="erro2" role="alert"></p></div>
 <div id="app" hidden>
+<nav><button id="mudar">Trocar senha</button><button id="sair">Sair</button></nav>
 <nav id="filtro" aria-label="Projeto"></nav><div id="resumo"></div>
-<div class="card"><h2>Atualizar planilhas</h2><p>Envie a base completa uma vez e depois só as novidades do dia. Registros com o mesmo identificador são atualizados, não duplicados.</p>
+<div class="card" id="upload" hidden><h2>Atualizar planilhas</h2><p>Envie a base completa uma vez e depois só as novidades do dia. Registros com o mesmo identificador são atualizados, não duplicados.</p>
 <div class="grid" id="envios"></div><div id="msg" role="alert"></div></div></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const SLOTS=[['vitalux','Vitalux','Vitalux'],['htb1','HTB','HTB 1'],['htb2','HTB','HTB 2'],['htb3','HTB','HTB 3'],['bbl','BBL-Adesões','BBL-Adesões'],['usis','USIS','USIS']];
-const PROJ=['Vitalux','HTB','BBL-Adesões','USIS'],NOMES=['Aprovado','Reprovado','Aguardando Ajuste','Sem análise'],COR=['--ok','--no','--pe','--ou'];
+const PROJ=['Vitalux','HTB','BBL-Adesões','USIS'],NOMES=['Aprovado','Reprovado','Aguardando Ajuste','Pendentes'],COR=['--ok','--no','--pe','--ou'];
 const MOTIVOS=['Morador recusou','Morador ausente','Imóvel de temporada','Em construção','Abandonado'];
-const data={};let senha='',filtro='Todos';
+const data={};let token='',ehAdmin=false,filtro='Todos';
 const $=id=>document.getElementById(id);
 const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
@@ -63,7 +71,7 @@ function render(){
  const out=$('resumo');out.textContent='';
  const{g,st,m}=agrega(filtro),tot=soma(st),tipos=g.map(soma);
  const k=el('div',null,'grid kpis');
- [['Total',tot,'--ac'],['Aprovados',st[0],'--ok'],['Reprovados',st[1],'--no'],['Aguardando ajuste',st[2],'--pe']].forEach(([n,v,c])=>{const x=el('div',null,'card kpi');x.style.setProperty('--c',`var(${c})`);x.append(el('span',n),el('b',num(v)),el('small',pct(v,tot)+' do total'));k.append(x)});
+ [['Total',tot,'--ac'],['Aprovados',st[0],'--ok'],['Reprovados',st[1],'--no'],['Aguardando ajuste',st[2],'--pe'],['Pendentes',st[3],'--ou']].forEach(([n,v,c])=>{const x=el('div',null,'card kpi');x.style.setProperty('--c',`var(${c})`);x.append(el('span',n),el('b',num(v)),el('small',pct(v,tot)+' do total'));k.append(x)});
  const graf=el('div',null,'grid');
  graf.append(donut('Situação do backoffice',st,COR,NOMES),donut('Produtividade',tipos,['--ac','--pe','--ou'],['Produtivas','Improdutivas','Não classificadas']));
  const mot=el('div',null,'card');mot.append(el('h3','Motivos das improdutivas'));
@@ -71,7 +79,12 @@ function render(){
  const tab=el('div',null,'card scroll'),t=el('table'),h=el('tr');['Tipo',...NOMES,'Total'].forEach(x=>h.append(el('th',x)));t.append(h);
  [['Produtivas',g[0]],['Improdutivas',g[1]],['Não classificadas',g[2]],['Total',st]].forEach(([n,v])=>{const r=el('tr');r.append(el('td',n));[...v,soma(v)].forEach(x=>r.append(el('td',num(x))));t.append(r)});
  tab.append(el('h3','Detalhamento: '+filtro),t);
- out.append(k,graf,tab);
+ const r=el('div',null,'card'),rep=st[1];
+ r.append(el('h2',rep?`${pct(g[1][1],rep)} das reprovações são de pesquisas improdutivas`:'Nenhuma reprovação até agora'),
+  el('p',`${num(g[1][1])} de ${num(rep)} reprovados são improdutivas. Entre as produtivas, a reprovação é de ${pct(g[0][1],tipos[0])}.`));
+ ['Produtivas','Improdutivas'].forEach((n,i)=>{const l=el('div',null,'line');l.append(el('div',`${n}: ${num(tipos[i])} registros, ${num(g[i][1])} reprovados (${pct(g[i][1],tipos[i])})`),barra(g[i],COR,tipos[i]));r.append(l)});
+ const leg=el('div',null,'leg');NOMES.forEach((n,i)=>{const s=el('span',n);s.style.setProperty('--c',`var(${COR[i]})`);leg.append(s)});r.append(leg);
+ out.append(k,r,graf,tab);
  if(filtro==='Todos'){const c=el('div',null,'card');c.append(el('h3','Comparação entre projetos'));
   for(const p of PROJ){const a=agrega(p).st,l=el('div',null,'line');l.append(el('div',`${p}: ${num(soma(a))} registros, ${pct(a[0],soma(a))} aprovados`),barra(a,COR,soma(a)));c.append(l)}out.append(c)}
 }
@@ -103,11 +116,14 @@ function contar(grupos){
   if(a&&j<0)outros.add(a);
   c[tipo*4+(j<0?3:j)]+=n}
  return{c,m,outros:[...outros]}}
-async function api(opts={},query=''){
- const r=await fetch('/api/dados'+query,{...opts,headers:{'x-senha':encodeURIComponent(senha),'content-type':'application/json'}});
- const corpo=await r.json().catch(()=>({}));
- if(!r.ok)throw new Error(corpo.erro||'Erro no servidor ('+r.status+').');
- return corpo}
+async function chamar(url,opts={}){
+ const r=await fetch(url,{...opts,headers:{authorization:'Bearer '+token,'content-type':'application/json'}});
+ const c=await r.json().catch(()=>({}));
+ if(!r.ok){if(r.status===401&&token)tela('login');throw new Error(c.erro||'Erro no servidor ('+r.status+').')}
+ return c}
+const api=(opts={},q='')=>chamar('/api/dados'+q,opts);
+const auth=d=>chamar('/api/auth',{method:'POST',body:JSON.stringify(d)});
+const tela=id=>['login','troca','app'].forEach(t=>$(t).hidden=t!==id);
 async function atualizar(){
  const linhas=await api();
  for(const[id]of SLOTS){const g=linhas.filter(l=>l.base===id);
@@ -150,9 +166,17 @@ async function enviar(id,label,p,coluna){
 async function apagar(id,label){
  try{await api({method:'DELETE'},'?base='+id);await atualizar();$('estado').textContent=label+' apagada.'}
  catch(e){$('msg').textContent=e.message}}
+async function abrir(){
+ $('upload').hidden=!ehAdmin;tela('app');$('estado').textContent='Carregando a base…';
+ try{await atualizar();$('estado').textContent='Base carregada.'}catch(e){$('estado').textContent=e.message}}
 async function entrar(){
- senha=$('senha').value;$('estado').textContent='Carregando a base…';
- try{await atualizar();$('login').hidden=true;$('app').hidden=false;$('estado').textContent='Base carregada.'}
- catch(e){$('estado').textContent=e.message}}
+ $('erro').textContent='';token='';
+ try{const r=await auth({acao:'entrar',email:$('email').value,senha:$('senha').value});
+  token=r.token;ehAdmin=r.admin;$('senha').value='';r.primeiro?tela('troca'):abrir()}
+ catch(e){$('erro').textContent=e.message}}
 $('entrar').onclick=entrar;$('senha').onkeydown=e=>{if(e.key==='Enter')entrar()};
+$('salvar').onclick=async()=>{const n=$('nova').value;$('erro2').textContent='';
+ if(n!==$('repete').value)return $('erro2').textContent='As senhas não são iguais.';
+ try{token=(await auth({acao:'trocar',senha:n})).token;$('nova').value=$('repete').value='';abrir()}catch(e){$('erro2').textContent=e.message}};
+$('pular').onclick=abrir;$('mudar').onclick=()=>tela('troca');$('sair').onclick=()=>location.reload();
 </script></body></html>

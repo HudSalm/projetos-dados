@@ -1,23 +1,12 @@
+import { admin, json, sessao, supa, tratar as proteger } from './_lib.js';
+
 const IDS = ['vitalux', 'htb1', 'htb2', 'htb3', 'bbl', 'usis'];
-const json = (corpo, status = 200) =>
-  Response.json(corpo, { status, headers: { 'cache-control': 'no-store' } });
-const autorizado = (req) =>
-  process.env.SENHA && req.headers.get('x-senha') === encodeURIComponent(process.env.SENHA);
-
-async function supa(caminho, opts = {}) {
-  const chave = process.env.SUPABASE_SECRET_KEY;
-  const headers = { apikey: chave, 'content-type': 'application/json', ...opts.headers };
-  if (chave.startsWith('eyJ')) headers.authorization = `Bearer ${chave}`;
-  const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/${caminho}`, { ...opts, headers });
-  if (!r.ok) throw new Error(await r.text());
-  return r;
-}
-
-async function tratar(req, fazer) {
-  if (!autorizado(req)) return json({ erro: 'Senha incorreta.' }, 401);
-  try { return await fazer(); }
-  catch (e) { console.error(e); return json({ erro: 'Falha no Supabase: ' + e.message }, 500); }
-}
+const tratar = (req, fazer) => proteger(async () => {
+  const u = await sessao(req);
+  if (!u) return json({ erro: 'Sessão expirada. Entre novamente.' }, 401);
+  if (req.method !== 'GET' && !admin(u.email)) return json({ erro: 'Só o admin pode alterar a base.' }, 403);
+  return fazer();
+});
 
 export const GET = (req) => tratar(req, async () =>
   json(await (await supa('resumo?select=*&order=base,situacao,analise')).json()));
